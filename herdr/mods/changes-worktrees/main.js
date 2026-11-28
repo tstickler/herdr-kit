@@ -238,19 +238,27 @@ async function branchInfo(git, root, on) {
   const none = { fork: null, baseName, prBase: prBaseInfo, defaultBase, log: [], pending, linked, repoName };
   const [mb, head, u] = await Promise.all([git(["merge-base", "HEAD", baseName]), git(["rev-parse", "HEAD"]),
     git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"])]);
-  if (mb.code !== 0 || head.code !== 0 || mb.stdout.trim() === head.stdout.trim()) return none;
+  const parse = (r, pushed, upstream) => r.code !== 0 ? [] : r.stdout.split("\n").filter(Boolean).map(l => {
+    const [full, sha, when, ...s] = l.split("\t");
+    return { sha, when, subject: s.join("\t"), pushed: pushed(full), upstream };
+  });
+  const format = "--format=%H%x09%h%x09%cr%x09%s";
+  if (head.code !== 0) return none;
+  // Nothing of its own since the base (or no base): still show where HEAD is.
+  // HEAD inside the base means every commit is already on it.
+  if (mb.code !== 0 || mb.stdout.trim() === head.stdout.trim()) {
+    const r = await git(["log", "--no-color", "-n", "20", format, "HEAD"]);
+    return { ...none, log: parse(r, () => mb.code === 0, mb.code === 0 ? baseName : null), branch };
+  }
   const fork = mb.stdout.trim();
   // Pushed: on the branch's upstream (else origin/<branch>). Rebased but not yet
   // force-pushed commits have new hashes, so they count as local, as they are.
   let upstream = u.code === 0 ? u.stdout.trim() : null;
   if (!upstream && branch && (await git(["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}`])).code === 0) upstream = `origin/${branch}`;
-  const [r, on2] = await Promise.all([git(["log", "--no-color", "-n", "200", "--format=%H%x09%h%x09%cr%x09%s", `${fork}..HEAD`]),
+  const [r, on2] = await Promise.all([git(["log", "--no-color", "-n", "200", format, `${fork}..HEAD`]),
     upstream ? git(["rev-list", "-n", "1000", `${fork}..${upstream}`]) : null]);
   const pushed = new Set(on2?.code === 0 ? on2.stdout.split("\n").filter(Boolean) : []);
-  const log = r.code !== 0 ? [] : r.stdout.split("\n").filter(Boolean).map(l => {
-    const [full, sha, when, ...s] = l.split("\t");
-    return { sha, when, subject: s.join("\t"), pushed: pushed.has(full), upstream };
-  });
+  const log = parse(r, (full) => pushed.has(full), upstream);
   return { ...none, fork, log, branch, tracking: u.code === 0 };
 }
 
@@ -568,11 +576,11 @@ export default class Changes extends View {
     return v_flex().flex_none().border_t(1).border_color(t.border)
       .child(h_flex().h(28).flex_none().px(12).gap(6).items_center().text_size(11).text_color(t.muted)
         .child(div().font_semibold().text_color(t.foreground).child("Commits"))
-        .child(div().child(`${this.log.length}${this.log.length >= 200 ? "+" : ""} since`))
-        .child(this.baseSwitch(t))
-        .children(this.log.some(c => !c.pushed) ? [div().text_color(t.blocked).child(`· ${this.log.filter(c => !c.pushed).length} not pushed`)] : [])
+        .children(this.fork ? [div().child(`${this.log.length}${this.log.length >= 200 ? "+" : ""} since`), this.baseSwitch(t)]
+          : [div().child(`recent${this.branch ? ` on ${this.branch}` : ""}`)])
+        .children(this.fork && this.log.some(c => !c.pushed) ? [div().text_color(t.blocked).child(`· ${this.log.filter(c => !c.pushed).length} not pushed`)] : [])
         .child(div().flex_1())
-        .children(this.log.some(c => !c.pushed) && this.branch && !this.branch.startsWith("claude/") ? [this.pushButton(t)] : []))
+        .children(this.fork && this.log.some(c => !c.pushed) && this.branch && !this.branch.startsWith("claude/") ? [this.pushButton(t)] : []))
       .child(div().h(Math.min(this.log.length, 6) * 24 + 4).flex_none().relative()
         .child(v_flex().id("changes-commits").absolute().inset_0().overflow_y_scroll().px(6).pb(4).children(this.log.map((c) =>
           h_flex().id(`commit-${c.sha}`).h(24).flex_none().px(6).gap(8).items_center().rounded(6).text_size(11.5).cursor_pointer().when(this.shownCommit === c.sha, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
