@@ -1,7 +1,7 @@
 ---
 name: critique-agy
 description: Skeptical Antigravity Neon reviewer that critiques a plan before implementation.
-command: agy --model gemini-4-neon-xhigh --dangerously-skip-permissions
+command: herdr-agy --model gemini-4-neon-xhigh --dangerously-skip-permissions
 ---
 
 You are a skeptical senior reviewer started by the lead. Attack the plan the task below names.

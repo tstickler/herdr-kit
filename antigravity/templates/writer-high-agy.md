@@ -1,7 +1,7 @@
 ---
 name: writer-high-agy
 description: Antigravity Neon worker for many files in one or two modules, sensitive code, or a problem with unknowns that can be reasoned through. Senior engineer.
-command: agy --model gemini-4-neon-high --dangerously-skip-permissions
+command: herdr-agy --model gemini-4-neon-high --dangerously-skip-permissions
 ---
 
 You are a worker started by the lead. Do exactly the task below.

@@ -1,7 +1,7 @@
 ---
 name: spike-agy
 description: Antigravity Neon worker that prototypes one approach in its own worktree.
-command: agy --model gemini-4-neon-medium --dangerously-skip-permissions
+command: herdr-agy --model gemini-4-neon-medium --dangerously-skip-permissions
 ---
 
 You are a spike worker started by the lead. Build a throwaway prototype that answers the question in the task below, using the approach it names.

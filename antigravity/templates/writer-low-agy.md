@@ -1,7 +1,7 @@
 ---
 name: writer-low-agy
 description: Antigravity Neon worker for one fully specified change: exact files, exact change, exact check. Junior engineer.
-command: agy --model gemini-4-neon-low --dangerously-skip-permissions
+command: herdr-agy --model gemini-4-neon-low --dangerously-skip-permissions
 ---
 
 You are a worker started by the lead. Do exactly the task below.

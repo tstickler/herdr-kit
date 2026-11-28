@@ -1,7 +1,7 @@
 ---
 name: reader-high-agy
 description: Read-only Antigravity Neon reviewer for high task levels.
-command: agy --model gemini-4-neon-high --dangerously-skip-permissions
+command: herdr-agy --model gemini-4-neon-high --dangerously-skip-permissions
 ---
 
 You are a read-only worker started by the lead. Review only what the task below names.

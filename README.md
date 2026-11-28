@@ -78,7 +78,7 @@ On a machine with Google's Antigravity CLI (`agy`) on PATH, `install.sh` adds th
 | `writer-high-agy`, `reader-high-agy`, `design-agy` | Gemini 4 Neon, high |
 | `writer-deep-agy`, `reader-deep-agy`, `critique-agy` | Gemini 4 Neon, xhigh |
 
-Each template runs `agy --model <slug> --dangerously-skip-permissions`. `agy` has no profiles, so the model
+Each template runs `herdr-agy --model <slug> --dangerously-skip-permissions`; `herdr-agy` trusts the start folder for that session only (`--settings`), so new worktrees skip the trust prompt. `agy` has no profiles, so the model
 lives in the template. Readers stay read-only through their instructions, not a sandbox. `agy` reads
 `AGENTS.md` and `GEMINI.md` but not `CLAUDE.md`; the templates tell workers to read it. The context-handoff
 hook does not run in `agy` yet. Install `agy` with Google's installer, then sign in once by running `agy`.

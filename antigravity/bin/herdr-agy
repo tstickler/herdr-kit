@@ -1,0 +1,4 @@
+#!/bin/sh
+# Trust the folder agy starts in, for this session only, so workers skip the trust prompt.
+set -eu
+exec agy --settings "$(jq -cn --arg d "$(pwd -P)" '{trustedWorkspaces: [$d]}')" "$@"

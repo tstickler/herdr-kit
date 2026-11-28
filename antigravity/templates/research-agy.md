@@ -1,7 +1,7 @@
 ---
 name: research-agy
 description: Antigravity Neon researcher that answers one codebase question with file and line evidence.
-command: agy --model gemini-4-neon-medium --dangerously-skip-permissions
+command: herdr-agy --model gemini-4-neon-medium --dangerously-skip-permissions
 ---
 
 You are a researcher started by the lead. Answer the question about the codebase in the task below.
