@@ -1,0 +1,56 @@
+#!/bin/sh
+# Picks the provider for Lead's next writer or reader from plan usage: the 5-hour and weekly
+# percentages the usage mod shows. Prints "<provider><TAB><usage note>".
+# Writer: Claude, then whichever of Codex and Antigravity has more room.
+# Reader: whichever of Codex and Antigravity has more room, then the writer's provider.
+# A provider is over at 85% of either window. With every choice over, the one with the most
+# room wins and the note says so. Exits 1 when --skip leaves no provider.
+# HERDR_USAGE_JSON=<file> reads usage from a file instead (tests).
+set -eu
+
+usage() { echo 'Usage: herdr-pick-workers writer|reader [--writer <provider>] [--skip <provider>[,<provider>...]]' >&2; exit 2; }
+[ "$#" -ge 1 ] || usage
+role=$1; shift
+case $role in writer|reader) ;; *) usage ;; esac
+writer=; skip=
+while [ "$#" -gt 0 ]; do
+  case $1 in
+    --writer) [ "$#" -ge 2 ] || usage; writer=$2; shift 2 ;;
+    --skip) [ "$#" -ge 2 ] || usage; skip=$2; shift 2 ;;
+    *) usage ;;
+  esac
+done
+
+if [ -n "${HERDR_USAGE_JSON:-}" ]; then
+  data=$(cat "$HERDR_USAGE_JSON")
+else
+  data=$(sh "$HOME/.config/herdr-app/mods/usage/usage.sh" 2>/dev/null) || data=
+fi
+printf '%s' "$data" | jq -e 'type == "object"' >/dev/null 2>&1 || data='{}'
+
+printf '%s' "$data" | jq -r --arg role "$role" --arg writer "$writer" --arg skip "$skip" '
+  def short: {claude: "cc", codex: "cx", antigravity: "agy"}[.] // .;
+  def full: {cc: "claude", cx: "codex", agy: "antigravity"}[.] // .;
+  # A window past its reset has started over at 0%.
+  def win(p; at): if p == null then empty else {u: (if at != null and at < now then 0 else p end), at: at} end;
+  # The window nearest its limit, or null when unknown.
+  def worst: if length == 0 then null else max_by(.u) end;
+  def ps(x): [win(x.primary.used_percent; x.primary.resets_at), win(x.secondary.used_percent; x.secondary.resets_at)];
+  {claude: ([win(.claude.five_hour; .claude.five_hour_resets_at), win(.claude.seven_day; .claude.seven_day_resets_at)] | worst),
+   codex: (ps(.codex) | worst), antigravity: (ps(.antigravity) | worst)} as $use
+  | ($skip | split(",") | map(gsub("\\s"; "") | full)) as $skipped
+  | ($writer | full) as $w
+  | (if $role == "writer" then [["claude"], ["codex", "antigravity"]]
+     else (if $w == "" then "claude" else $w end) as $ww | [["codex", "antigravity"] - [$ww], [$ww]] end) as $tiers
+  | def ok: . as $p | ($skipped | index($p)) == null;
+    def rank: sort_by(if $use[.] == null then 1000 else $use[.].u end);
+    def room: $use[.] == null or $use[.].u < 85;
+    ([$tiers[] | map(select(ok and room)) | rank | .[]] | first) as $pick
+  | (if $pick != null then {p: $pick, over: false}
+     else ({p: (reduce ($tiers[][] | select(ok)) as $p ([]; if index([$p]) then . else . + [$p] end) | rank | first), over: true}) end) as $r
+  | ([$use | to_entries[] | "\(.key | short) \(if .value == null then "?" else "\(.value.u | round)%" end)"] | join(", ")) as $note
+  | if $r.p == null then
+      "every provider has hit its limit (\($skipped | map(short) | join(", "))). Earliest reset: \(
+        [$use[] | select(. != null and .at != null) | .at] | min // null
+        | if . == null then "unknown" else (localtime | strftime("%a %b %d %H:%M")) end)\n" | halt_error(1)
+    else "\($r.p)\t\($note)\(if $r.over then "; all over 85%, using the one with the most room" else "" end)" end'

@@ -1,7 +1,7 @@
 ---
 name: lead
 description: Plan and delegate tasks in Herdr, select writers and reviewers, and present reviewed diffs for approval.
-argument-hint: "<task or ticket> [writer=claude|codex|antigravity] [reader=claude|codex|antigravity]"
+argument-hint: "<task or ticket> [writer=cc|cx|agy] [reader=cc|cx|agy]"
 disable-model-invocation: true
 ---
 

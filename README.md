@@ -95,13 +95,20 @@ From a Herdr tab in your project, launch Claude for `/lead` and `/epic`, or Code
 `$epic`. Both harnesses load the same workflows from `shared/workflows/` and use your
 current session's model, reasoning effort, and permissions. Workers use their own templates.
 
-Lead defaults to Claude writing and Codex reviewing. Set `writer=` and `reader=` independently
-for a run. A missing template or exhausted quota prompts you to choose another provider.
+Lead picks each worker's provider from plan usage just before it launches (`herdr-pick-workers`,
+reading the Herdr usage mod's `usage.sh`). Claude writes unless it is at 85% of its 5-hour or
+weekly limit. Codex or Antigravity, whichever has more room, reviews; when both are at 85%, the
+writer's provider reviews. A worker that hits a limit is replaced by the next pick on its own.
+Without the usage mod, Claude writes and Codex reviews.
+
+Set `writer=` and `reader=` to override for a run, using `claude`, `codex` and `antigravity` or the
+short forms `cc`, `cx` and `agy`. A missing template prompts you to choose another provider.
 
 ```text
 /lead TICKET-123
 $lead TICKET-123 writer=codex
 $lead TICKET-123 writer=codex reader=claude
+/lead TICKET-123 writer=cx reader=agy
 ```
 
 Epic writes `level: low|medium|high|deep` on new tasks. Lead uses the level to pick a writer
