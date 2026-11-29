@@ -1,6 +1,6 @@
 ---
 name: design-codex
-description: Codex Astra designer that proposes one design for a question, through the lens it is given.
+description: Codex Sol designer that proposes one design for a question, through the lens it is given.
 command: codex --no-daemon -p herdr-design
 ---
 

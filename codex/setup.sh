@@ -68,12 +68,12 @@ setup_codex() (
   profile writer-low  gpt-6-luna    medium full
   profile writer      gpt-6.1-terra medium full
   profile writer-high gpt-6.2-sol   high   full
-  profile writer-deep gpt-6.2-astra high   full
+  profile writer-deep gpt-6.2-sol   high   full
   profile reader      gpt-6.2-sol   medium sandboxed
-  profile reader-high gpt-6.2-astra medium sandboxed
-  profile reader-deep gpt-6.2-astra high   sandboxed
-  profile critique    gpt-6.2-astra high   sandboxed
-  profile design      gpt-6.2-astra medium sandboxed
+  profile reader-high gpt-6.2-sol   high   sandboxed
+  profile reader-deep gpt-6.2-sol   high   sandboxed
+  profile critique    gpt-6.2-sol   high   sandboxed
+  profile design      gpt-6.2-sol   high   sandboxed
   profile council     gpt-6.2-sol   high   sandboxed
   profile research    gpt-6.1-terra medium sandboxed
   profile spike       gpt-6.1-terra medium full

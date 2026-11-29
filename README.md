@@ -42,13 +42,13 @@ On a machine with `codex` on PATH, `install.sh` adds Codex writers, readers, and
 | `writer-low-codex` | Luna, medium |
 | `writer-codex` | Terra, medium |
 | `writer-high-codex` | Sol, high |
-| `writer-deep-codex` | Astra, high |
+| `writer-deep-codex` | Sol, high |
 | `reader-codex` | Sol, medium |
-| `reader-high-codex` | Astra, medium |
-| `reader-deep-codex` | Astra, high |
-| `critique-codex` | Astra, high |
+| `reader-high-codex` | Sol, high |
+| `reader-deep-codex` | Sol, high |
+| `critique-codex` | Sol, high |
 | `council-codex` | Sol, high |
-| `design-codex` | Astra, medium |
+| `design-codex` | Sol, high |
 | `research-codex` | Terra, medium |
 | `spike-codex` | Terra, medium |
 
