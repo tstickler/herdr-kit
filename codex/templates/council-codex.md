@@ -1,6 +1,6 @@
 ---
 name: council-codex
-description: Codex Astra council member that answers a topic, then rebuts the other members.
+description: Codex Sol council member that answers a topic, then rebuts the other members.
 command: codex --no-daemon -p herdr-council
 ---
 
