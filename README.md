@@ -47,7 +47,7 @@ On a machine with `codex` on PATH, `install.sh` adds Codex writers, readers, and
 | `reader-high-codex` | Astra, medium |
 | `reader-deep-codex` | Astra, high |
 | `critique-codex` | Astra, high |
-| `council-codex` | Astra, high |
+| `council-codex` | Sol, high |
 | `design-codex` | Astra, medium |
 | `research-codex` | Terra, medium |
 | `spike-codex` | Terra, medium |
