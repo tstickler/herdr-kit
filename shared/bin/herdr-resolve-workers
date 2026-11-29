@@ -38,6 +38,7 @@ if [ "$#" -eq 3 ]; then
 else
   selected=$(jq -c --arg caller "$caller" --arg role "$role" '
     if $role == "critique" then ([.[$caller].critique_peer, $caller] | map(select(. != null)))
+    elif $role == "council" then keys_unsorted
     else [$caller]
     end
   ' "$routes")
@@ -74,18 +75,21 @@ check_worker() {
   printf '%s\t%s\n' "$harness" "$template"
 }
 
+# Council without an explicit list: every installed harness, skipping missing ones quietly.
+all=0
+[ "$#" -eq 2 ] && [ "$role" = council ] && all=1
 workers=
 failed=0
 # Harness names contain only letters, digits and hyphens.
 for name in $(printf '%s\n' "$selected" | jq -r '.[]'); do
   if worker=$(check_worker "$name"); then
-    if [ "$#" -eq 2 ]; then
+    if [ "$#" -eq 2 ] && [ "$all" -eq 0 ]; then
       printf '%s\n' "$worker"
       exit 0
     fi
     workers="${workers:+$workers
 }$worker"
-  else
+  elif [ "$all" -eq 0 ]; then
     failed=1
     if [ "$#" -eq 3 ] || [ "$name" = "$caller" ]; then
       printf '%s\n' "$worker" >&2
@@ -94,4 +98,5 @@ for name in $(printf '%s\n' "$selected" | jq -r '.[]'); do
 done
 
 [ "$failed" -eq 0 ] || exit 1
+[ -n "$workers" ] || { echo "No $role worker is installed." >&2; exit 1; }
 printf '%s\n' "$workers"

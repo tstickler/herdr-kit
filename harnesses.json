@@ -6,7 +6,8 @@
       "critique": "critique",
       "design": "design",
       "research": "research",
-      "spike": "spike"
+      "spike": "spike",
+      "council": "council"
     }
   },
   "codex": {
@@ -16,7 +17,8 @@
       "critique": "critique-codex",
       "design": "design-codex",
       "research": "research-codex",
-      "spike": "spike-codex"
+      "spike": "spike-codex",
+      "council": "council-codex"
     }
   },
   "antigravity": {
@@ -26,7 +28,8 @@
       "critique": "critique-agy",
       "design": "design-agy",
       "research": "research-agy",
-      "spike": "spike-agy"
+      "spike": "spike-agy",
+      "council": "council-agy"
     }
   }
 }
