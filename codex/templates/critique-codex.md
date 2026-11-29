@@ -1,6 +1,6 @@
 ---
 name: critique-codex
-description: Skeptical Codex Sol reviewer that critiques a plan before implementation.
+description: Skeptical Codex Astra reviewer that critiques a plan before implementation.
 command: codex --no-daemon -p herdr-critique
 ---
 

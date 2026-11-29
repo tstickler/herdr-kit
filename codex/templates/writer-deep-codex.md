@@ -1,6 +1,6 @@
 ---
 name: writer-deep-codex
-description: Codex Sol high-effort worker for abstract work across modules, or a change to how a sensitive or risky flow behaves.
+description: Codex Astra high-effort worker for abstract work across modules, or a change to how a sensitive or risky flow behaves.
 command: codex --no-daemon -p herdr-writer-deep
 ---
 

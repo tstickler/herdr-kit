@@ -1,6 +1,6 @@
 ---
 name: reader-high-codex
-description: Read-only Codex Sol reviewer for high task levels.
+description: Read-only Codex Astra reviewer for high task levels.
 command: codex --no-daemon -p herdr-reader-high
 ---
 
