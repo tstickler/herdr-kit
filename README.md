@@ -31,6 +31,7 @@ precisely enough for `writer-low`, it isn't a `writer-low` task.
 | `design` | Fable, medium | Proposes one design through a given lens. The design command compares the results. |
 | `research` | Sonnet, medium | Answers a codebase question with path:line evidence, in the background. `/research`. |
 | `spike` | Sonnet, medium | Throwaway prototype in its own worktree. `/spike` runs one per approach. |
+| `council` | Fable, high | One voice on a topic, then a rebuttal of the others. `/council` runs one per installed harness. |
 
 ## Codex workers (optional)
 
@@ -46,6 +47,7 @@ On a machine with `codex` on PATH, `install.sh` adds Codex writers, readers, and
 | `reader-high-codex` | Astra, medium |
 | `reader-deep-codex` | Astra, high |
 | `critique-codex` | Astra, high |
+| `council-codex` | Astra, high |
 | `design-codex` | Astra, medium |
 | `research-codex` | Terra, medium |
 | `spike-codex` | Terra, medium |
@@ -68,14 +70,14 @@ CODEX_MODEL_PREFIX=global.openai.
 
 ## Antigravity workers (optional)
 
-On a machine with Google's Antigravity CLI (`agy`) on PATH, `install.sh` adds the same eleven workers with an
+On a machine with Google's Antigravity CLI (`agy`) on PATH, `install.sh` adds the same twelve workers with an
 `-agy` suffix. Select them with `writer=antigravity`, `reader=antigravity`, or `harness=antigravity`.
 
 | Template | Model |
 |---|---|
 | `writer-low-agy` | Gemini 4 Neon, low |
 | `writer-agy`, `reader-agy`, `research-agy`, `spike-agy` | Gemini 4 Neon, medium |
-| `writer-high-agy`, `reader-high-agy`, `design-agy` | Gemini 4 Neon, high |
+| `writer-high-agy`, `reader-high-agy`, `design-agy`, `council-agy` | Gemini 4 Neon, high |
 | `writer-deep-agy`, `reader-deep-agy`, `critique-agy` | Gemini 4 Neon, xhigh |
 
 Each template runs `herdr-agy --model <slug> --dangerously-skip-permissions`; `herdr-agy` trusts the start folder for that session only (`--settings`), so new worktrees skip the trust prompt. `agy` has no profiles, so the model
