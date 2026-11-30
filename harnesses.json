@@ -23,6 +23,7 @@
   },
   "antigravity": {
     "executable": "agy",
+    "paused": true,
     "critique_peer": "claude",
     "templates": {
       "critique": "critique-agy",

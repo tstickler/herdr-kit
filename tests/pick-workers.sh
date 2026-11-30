@@ -2,7 +2,9 @@
 # Checks herdr-pick-workers against made-up usage. Run: sh tests/pick-workers.sh
 set -u
 pick="$(cd "$(dirname "$0")/.." && pwd)/shared/bin/herdr-pick-workers"
-f=$(mktemp); trap 'rm -f "$f"' EXIT
+f=$(mktemp); h=$(mktemp -d); trap 'rm -rf "$f" "$h"' EXIT
+# A HOME without harnesses.json, so no local "paused" flag leaks in.
+export HOME=$h
 later=$(( $(date +%s) + 3600 )); past=$(( $(date +%s) - 60 )); fails=0
 
 # usage <claude 5h> <codex 5h> <agy 5h>: weekly is 1% everywhere; "null" leaves a provider unknown.
@@ -32,5 +34,8 @@ HERDR_USAGE_JSON=$f sh "$pick" writer --skip cc,cx,agy >/dev/null 2>&1; [ $? -eq
 echo "{\"codex\":{\"primary\":{\"used_percent\":99,\"resets_at\":$past},\"secondary\":{\"used_percent\":1,\"resets_at\":$later}},\"antigravity\":{\"primary\":{\"used_percent\":20,\"resets_at\":$later}}}" > "$f"
 check codex reader --writer claude
 echo 'not json' > "$f"; check claude writer; check codex reader --writer claude
+# A paused harness is never picked, even with the most room.
+mkdir -p "$h/.config/herdr-kit"; echo '{"antigravity":{"paused":true}}' > "$h/.config/herdr-kit/harnesses.json"
+usage 90 30 20;    check codex writer; check codex reader --writer claude
 
 [ "$fails" -eq 0 ] && echo "ok: herdr-pick-workers" || exit 1

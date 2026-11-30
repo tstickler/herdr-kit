@@ -21,6 +21,11 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+# Harnesses marked "paused" in harnesses.json are never picked.
+paused=$(jq -r '[to_entries[] | select(.value.paused == true) | .key] | join(",")' \
+  "$HOME/.config/herdr-kit/harnesses.json" 2>/dev/null) || paused=
+[ -z "$paused" ] || skip=${skip:+$skip,}$paused
+
 if [ -n "${HERDR_USAGE_JSON:-}" ]; then
   data=$(cat "$HERDR_USAGE_JSON")
 else

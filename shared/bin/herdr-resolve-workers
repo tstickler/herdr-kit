@@ -59,6 +59,10 @@ check_worker() {
     printf "Unknown harness '%s'.\n" "$harness"
     return 1
   fi
+  if jq -e --arg harness "$harness" '.[$harness].paused == true' "$routes" >/dev/null; then
+    printf "%s is paused in harnesses.json; it gets no work.\n" "$harness"
+    return 1
+  fi
   if ! template=$(jq -er --arg harness "$harness" --arg role "$role" '.[$harness].templates[$role]' "$routes"); then
     printf "No %s template is configured for %s.\n" "$role" "$harness"
     return 1

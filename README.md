@@ -70,6 +70,10 @@ CODEX_MODEL_PREFIX=global.openai.
 
 ## Antigravity workers (optional)
 
+**Paused.** `harnesses.json` marks `antigravity` as `"paused": true`, so neither the worker resolver nor
+`herdr-pick-workers` hands it work, and Lead refuses `writer=agy`/`reader=agy`. The templates and usage
+readout stay installed. Delete the `paused` line to turn it back on.
+
 On a machine with Google's Antigravity CLI (`agy`) on PATH, `install.sh` adds the same twelve workers with an
 `-agy` suffix. Select them with `writer=antigravity`, `reader=antigravity`, or `harness=antigravity`.
 
