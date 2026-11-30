@@ -159,7 +159,7 @@ fresh temporary directory so both reviewers can write them. The worker mappings 
 1. **Epic** writes the spec and a plan, gets a critique, then defines tasks with one repo, one writer, an exact file list, and a `level:` each.
 2. **Lead** plans and delegates. It selects the writer and reviewer using the level and provider options, then starts the writer in its own git worktree.
 3. **The writer** makes the change, runs the tests, and reports back with `hc send`.
-4. **The reviewer** checks the diff for real bugs and for the repo's own rules.
+4. **The reviewer** checks the diff for real bugs and for the repo's own rules. A reviewer that has the [ponytail](https://github.com/DietrichGebert/ponytail) `ponytail-review` skill uses it.
 5. **You** get one summary of the diff and its review from Lead. Nothing merges without your yes.
 6. **Epic again** checks every acceptance criterion and shows a pass or fail table.
 
