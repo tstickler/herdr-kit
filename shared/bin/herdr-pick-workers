@@ -1,6 +1,7 @@
 #!/bin/sh
 # Picks the provider for Lead's next writer or reader from plan usage: the 5-hour and weekly
-# percentages the usage mod shows. Prints "<provider><TAB><usage note>".
+# percentages the usage mod shows. Prints "<provider><TAB><usage note>"; the note gives each
+# provider as 5h/weekly, "?" for an unknown window.
 # Writer: Claude, then whichever of Codex and Antigravity has more room.
 # Reader: whichever of Codex and Antigravity has more room, then the writer's provider.
 # A provider is over at 85% of either window. With every choice over, the one with the most
@@ -53,7 +54,10 @@ printf '%s' "$data" | jq -r --arg role "$role" --arg writer "$writer" --arg skip
     ([$tiers[] | map(select(ok and room)) | rank | .[]] | first) as $pick
   | (if $pick != null then {p: $pick, over: false}
      else ({p: (reduce ($tiers[][] | select(ok)) as $p ([]; if index([$p]) then . else . + [$p] end) | rank | first), over: true}) end) as $r
-  | ([$use | to_entries[] | "\(.key | short) \(if .value == null then "?" else "\(.value.u | round)%" end)"] | join(", ")) as $note
+  | def pct(p; at): [win(p; at) | "\(.u | round)%"] | first // "?";
+    ("cc \(pct(.claude.five_hour; .claude.five_hour_resets_at))/\(pct(.claude.seven_day; .claude.seven_day_resets_at)), "
+     + ([["codex", .codex], ["antigravity", .antigravity]] | map(.[1] as $x | "\(.[0] | short) \(pct($x.primary.used_percent; $x.primary.resets_at))/\(pct($x.secondary.used_percent; $x.secondary.resets_at))") | join(", "))
+     + " (5h/weekly)") as $note
   | if $r.p == null then
       "every provider has hit its limit (\($skipped | map(short) | join(", "))). Earliest reset: \(
         [$use[] | select(. != null and .at != null) | .at] | min // null
