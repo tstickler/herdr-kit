@@ -92,14 +92,19 @@ export default class Sprint extends View {
         .child(dot(i))
         .children(collapsed ? [] : [div().flex_none().text_size(12).text_color(t.dim).child(i.key), div().flex_1().min_w(0).truncate().child(i.summary)]);
     };
+    const button = (id, tip, act, icon) => div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6)
+      .hover(s => s.bg(t.hover).text_color(t.foreground)).tooltip(tip).on_click((_e, cx) => act(cx)).child(icon);
     const items = this.items ?? [];
-    return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
+    // Top border like Agents', so the resizable edge above reads as a divider.
+    return v_flex().size_full().min_h(0).bg(t.chrome).border_t(1).border_color(t.border).text_size(13)
       .child(h_flex().id("sprint-heading").h(HEADING).flex_none().pl(collapsed ? 0 : 16).pr(collapsed ? 0 : 10).items_center().justify_between().when(collapsed, el => el.justify_center())
-        .text_size(11.5).text_color(t.dim).cursor_pointer().tooltip("Refresh").on_click((_e, cx) => this.refresh(cx))
+        .text_size(11.5).text_color(t.dim)
         .children(collapsed ? [] : ["Sprint"])
-        .child(div().id("sprint-fold").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
-          .tooltip(fold ? "Show" : "Hide").on_click((_e, cx) => { cx.stop_propagation(); run("layout.resize", fold ? { id: "sprint", weight: 1 } : { id: "sprint", px: HEADING }); })
-          .child(svg(`mods/workspace-chrome/chevron-${fold ? "right" : "down"}.svg`).size(12))))
+        .child(h_flex().flex_none()
+          .children(collapsed ? [] : [button("sprint-refresh", "Refresh", cx => this.refresh(cx),
+            svg("mods/sprint/refresh.svg").size(12).when(this.loading, el => el.spin(900)))])
+          .child(button("sprint-fold", fold ? "Show" : "Hide", () => run("layout.resize", fold ? { id: "sprint", weight: 1 } : { id: "sprint", px: HEADING }),
+            svg(`mods/workspace-chrome/chevron-${fold ? "right" : "down"}.svg`).size(12)))))
       .children(fold ? [] : [v_flex().id("sprint-list").flex_1().min_h(0).px(collapsed ? 0 : 8).pb(14).overflow_y_scrollbar()
         .children(this.error ? [collapsed ? div().id("sprint-error").size(8).mx_auto().my(8).rounded_full().bg(t.blocked).tooltip(this.error) : note(this.error, t.blocked)] : [])
         .children(!collapsed && this.items === null && this.loading ? [note("Loading…", t.dim)] : [])
