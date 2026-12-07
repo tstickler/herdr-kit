@@ -62,6 +62,7 @@ function checkouts() {
   const subject = f?.shown || f?.agent || f?.terminal || null;
   if (!subject) return { subject, own: null, latest: null, ownTree: null, list: [] };
   const all = terminals(), groups = new Map(), seen = new Set();
+  const inside = (path, root) => Boolean(path) && (path === root || path.startsWith(root + "/"));
   const term = all.find(k => bare(k.address) === bare(subject));
   // A peeked or shown sub-agent has no pane: its terminal's folder is the one to use.
   const own = term?.labels?.workdir || ((f?.shown || f?.agent) ? term?.cwd : null) || null;
@@ -74,7 +75,8 @@ function checkouts() {
     for (const k of all) {
       if (bare(k.parent) !== bare(address) || k.state !== "live" || seen.has(k.address)) continue;
       seen.add(k.address);
-      const cwd = workdir(k);
+      // An agent in a subfolder (a monorepo app) joins the worktree's button instead of adding its own.
+      const cwd = edited.find(w => inside(workdir(k), w)) ?? workdir(k);
       if (cwd) {
         const g = groups.get(cwd) ?? { cwd, names: [], status: null };
         g.names.push(k.name || k.address);
@@ -86,7 +88,7 @@ function checkouts() {
   };
   visit(subject);
   // The session's own folder is "This session", not a button, even when it's inside one of them.
-  const home = own || term?.cwd, inside = (path, root) => Boolean(path) && (path === root || path.startsWith(root + "/"));
+  const home = own || term?.cwd;
   // The worktree the session is in now, when it's one it edited (its button is named after it).
   const ownTree = edited.find(w => inside(home, w)) ?? null;
   return { subject, own, latest: edited[0] ?? null, ownTree, list: [...groups.values()].filter(g => !inside(home, g.cwd)) };
