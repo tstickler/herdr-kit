@@ -200,9 +200,6 @@ It needs `herdr-workdir.sh`, a Claude Code hook that records each session's fold
 labels on its terminal, and `gh` for pull request bases. `install.sh` installs both pieces. Then switch Herdr to
 the `main-worktrees` layout (ctrl-shift-l). Codex and Antigravity sessions don't report edited worktrees yet.
 
-On a machine with a signed-in `acli`, the install also adds the `sprint` mod, a Sprint list under Agents that shows
-your open-sprint Jira tickets, and a `main-work` layout (`main-worktrees` plus Sprint). Without `acli` it adds neither.
-
 ## Install
 
 1. Install Herdr and `jq`, and make sure `~/.local/bin` is on your PATH.
