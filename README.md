@@ -42,11 +42,11 @@ On a machine with `codex` on PATH, `install.sh` adds Codex writers, readers, and
 | `writer-low-codex` | Luna, medium |
 | `writer-codex` | Terra, medium |
 | `writer-high-codex` | Sol, high |
-| `writer-deep-codex` | Astra, high |
+| `writer-deep-codex` | Astra, medium |
 | `reader-codex` | Sol, medium |
 | `reader-high-codex` | Astra, medium |
-| `reader-deep-codex` | Astra, high |
-| `critique-codex` | Astra, high |
+| `reader-deep-codex` | Astra, medium |
+| `critique-codex` | Astra, medium |
 | `council-codex` | Sol, high |
 | `design-codex` | Astra, medium |
 | `research-codex` | Terra, medium |
