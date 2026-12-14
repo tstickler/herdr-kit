@@ -198,7 +198,7 @@ worktrees, and for a session that edits a worktree by path. The kit's `changes-w
 
 It needs `herdr-workdir.sh`, a Claude Code hook that records each session's folder and edited worktrees as
 labels on its terminal, and `gh` for pull request bases. `install.sh` installs both pieces. Then switch Herdr to
-the `main-worktrees` layout (ctrl-shift-l). Codex and Antigravity sessions don't report edited worktrees yet.
+the `main-worktrees` layout (cmd-shift-l). Codex and Antigravity sessions don't report edited worktrees yet.
 
 ## Install
 
