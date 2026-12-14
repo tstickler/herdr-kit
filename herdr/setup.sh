@@ -38,5 +38,5 @@ setup_herdr() (
     mkdir -p "$app/layouts"
     cp "$l" "$dest"; echo "copied: $dest"
   done
-  echo "To use the worktree-aware Changes panel, switch Herdr to the main-worktrees layout (ctrl-shift-l)."
+  echo "To use the worktree-aware Changes panel, switch Herdr to the main-worktrees layout (cmd-shift-l)."
 )

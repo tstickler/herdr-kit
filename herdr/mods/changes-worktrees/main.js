@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar, v_virtual_list } from "gpui-base";
-import { spaces, panes, terminals, focused, exec, readTextFile, watchFolder, theme, settings, window } from "herdr";
+import { spaces, panes, terminals, focused, exec, readTextFile, watchFolder, theme, settings, window, props } from "herdr";
 
 // The panels share data in one VM, but their host tasks belong to separate copies.
 const scans = globalThis[Symbol.for("herdr.repoStatus.v2")] ??= new Map();
@@ -115,8 +115,9 @@ function location() {
 let branchView = true;
 // A commit picked in the Commits list: its own change replaces the list and diff.
 let pickedCommit = null;
-// What the branch is compared with: its open pull request's base ("pr"), so a stacked branch
-// shows only its own work, or the repo's default branch ("default").
+// What the branch is compared with: the branch it stacks on ("pr": its open pull request's
+// base, else the branch it was made from), so it shows only its own work, or the repo's
+// default branch ("default").
 let baseMode = "pr";
 const key = () => JSON.stringify({ ...location(), branchView, pickedCommit, baseMode });
 // The last result for each folder and view, shown at once on switching back while a fresh
@@ -222,6 +223,33 @@ function prBase(root, on, branch) {
   return entry;
 }
 
+// The branch this one was made from, or null for the default branch. Git's note of where the
+// branch was created ("branch: Created from X") answers it; without one (an old, fetched or
+// commit-made branch), the nearest other branch that HEAD contains and the default doesn't.
+// shortcut: that fallback misses a parent with commits newer than this branch; a PR's base covers it.
+async function parentBranch(git, branch, defaultBase) {
+  const [r, u, made] = await Promise.all([git(["for-each-ref", "--format=%(refname:short)", "--merged=HEAD", `--no-merged=${defaultBase}`, "refs/heads", "refs/remotes/origin"]),
+    git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"]), git(["reflog", "show", "--format=%gs", `refs/heads/${branch}`])]);
+  let from = made.code === 0 ? made.stdout.trim().split("\n").pop().match(/^branch: Created from (.+)$/)?.[1] : null;
+  // `checkout -b` notes "HEAD": the branch it was made on is the one this checkout first left for it.
+  if (from === "HEAD") {
+    const head = await git(["reflog", "show", "--format=%gs", "HEAD"]);
+    from = (head.code === 0 ? head.stdout.split("\n").filter(l => l.endsWith(` to ${branch}`)) : []).pop()?.match(/^checkout: moving from (.+) to /)?.[1] ?? null;
+  }
+  if (from && from !== "HEAD" && !/^[0-9a-f]{7,40}$/.test(from)) {
+    if (from === defaultBase || `origin/${from}` === defaultBase) return null;
+    if ((await git(["rev-parse", "--verify", "--quiet", `${from}^{commit}`])).code === 0) return from;
+  }
+  if (r.code !== 0) return null;
+  const skip = new Set([branch, `origin/${branch}`, u.code === 0 ? u.stdout.trim() : null, "origin"]);
+  const names = r.stdout.split("\n").filter(n => n && !skip.has(n));
+  const behind = await Promise.all(names.map(n => git(["rev-list", "--count", `${n}..HEAD`])));
+  // A branch at HEAD itself was made from this one (or is a twin), not its parent.
+  let best = null, least = Infinity;
+  names.forEach((n, i) => { const c = Number(behind[i].stdout); if (behind[i].code === 0 && c > 0 && c < least) { least = c; best = n; } });
+  return best;
+}
+
 // The branch's own commits since it left its base, and which are pushed.
 async function branchInfo(git, root, on) {
   const [ref, current, gitDir, common] = await Promise.all([git(["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]), git(["branch", "--show-current"]),
@@ -234,6 +262,7 @@ async function branchInfo(git, root, on) {
   // A pull request onto the default branch is no different from it.
   let stacked = pr?.base ? `origin/${pr.base}` : null;
   if (stacked === defaultBase || (stacked && (await git(["rev-parse", "--verify", "--quiet", stacked])).code !== 0)) stacked = null;
+  if (!pr?.base && branch) stacked = await parentBranch(git, branch, defaultBase);
   const prBaseInfo = stacked ? { name: stacked, pr: pr.pr } : null;
   const baseName = baseMode === "pr" && stacked ? stacked : defaultBase;
   const pending = pr && !pr.done ? pr.promise : null;
@@ -559,8 +588,8 @@ export default class Changes extends View {
       .child(div().text_color(t.accent).child(this.shownCommit)).child(div().text_color(t.muted).child("✕"));
   }
 
-  // The base the branch is compared with. Stacked branches (an open pull request onto another
-  // branch) can switch between that branch and the default one.
+  // The base the branch is compared with. Stacked branches (on another branch by pull request
+  // or by history) can switch between that branch and the default one.
   baseSwitch(t) {
     const short = (name) => name?.replace(/^origin\//, "") ?? "";
     if (!this.prBase) return div().text_color(t.muted).child(short(this.baseName));
@@ -569,7 +598,7 @@ export default class Changes extends View {
       .on_click((_e, cx) => { baseMode = mode; this.open = null; cx.notify(); }).child(label);
     const stacked = this.baseName === this.prBase.name;
     return h_flex().gap(2).p(1).rounded(5).border_1().border_color(t.border)
-      .child(seg("base-pr", short(this.prBase.name), stacked, "pr", `The base of pull request #${this.prBase.pr}`))
+      .child(seg("base-pr", short(this.prBase.name), stacked, "pr", this.prBase.pr ? `The base of pull request #${this.prBase.pr}` : "The branch this one was made from"))
       .child(seg("base-default", short(this.defaultBase), !stacked, "default", "The repository's default branch"));
   }
 
@@ -579,7 +608,8 @@ export default class Changes extends View {
       .child(h_flex().h(28).flex_none().px(12).gap(6).items_center().text_size(11).text_color(t.muted)
         .child(div().font_semibold().text_color(t.foreground).child("Commits"))
         .children(this.fork ? [div().child(`${this.log.length}${this.log.length >= 200 ? "+" : ""} since`), this.baseSwitch(t)]
-          : [div().child(`recent${this.branch ? ` on ${this.branch}` : ""}`)])
+          // Nothing of its own on its parent yet: keep the switch, so main is a click away.
+          : [div().child(`recent${this.branch ? ` on ${this.branch}` : ""}`), ...(this.prBase ? [this.baseSwitch(t)] : [])])
         .children(this.fork && this.log.some(c => !c.pushed) ? [div().text_color(t.blocked).child(`· ${this.log.filter(c => !c.pushed).length} not pushed`)] : [])
         .child(div().flex_1())
         .children(this.fork && this.log.some(c => !c.pushed) && this.branch && !this.branch.startsWith("claude/") ? [this.pushButton(t)] : []))
@@ -674,7 +704,10 @@ export default class Changes extends View {
     const t = theme(), size = 10, add = this.files.reduce((n, f) => n + f.add, 0), del = this.files.reduce((n, f) => n + f.del, 0);
     const enabled = Boolean(this.message.trim() && this.root && !this.busy && !this.loading);
     const worktrees = checkouts(), tree = treeRows(fileTree(this.files), this.collapsed);
-    return v_flex().id("changes").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(13).track_focus(this.handle)
+    // `bare` (set by a layout, like Herdr's new main): no frame, the layout's surface shows through.
+    const bare = props()?.bare === true;
+    return v_flex().id("changes").size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
+      .when(!bare, el => el.rounded(10).bg(t.background).border_1().border_color(t.border)).track_focus(this.handle)
       .on_modifiers_changed((e) => { this.shift = e.modifiers.shift; })
       .on_key_down((e, cx) => {
         if (e.key === "escape" && this.typing) { this.typing = false; this.handle.focus(); cx.stop_propagation(); cx.notify(); return; }
@@ -683,8 +716,10 @@ export default class Changes extends View {
         else if (e.keystroke === "cmd-a" && this.rows.length) { this.sel = { anchor: 0, head: this.rows.length - 1 }; this.copied = null; cx.stop_propagation(); cx.notify(); }
         else if (e.key === "escape" && this.sel) { this.sel = null; this.copied = null; cx.stop_propagation(); cx.notify(); }
       })
-      .child(h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
-        .child(div().font_semibold().child("Changes"))
+      .child(h_flex().h(bare ? 32 : 42).flex_none().px(14).gap(8).items_center()
+        .when(bare, el => el.text_size(12.5))
+        .when(!bare, el => el.border_b(1).border_color(t.border))
+        .child((bare ? div().font_medium() : div().font_semibold()).child("Changes"))
         // Which kind of checkout is shown: a linked worktree, or the repo's main checkout.
         .children(this.root ? [div().id("checkout-kind").px(5).py(1).rounded(4).border_1().text_size(10)
           .border_color(this.linked ? t.accent : t.border).text_color(this.linked ? t.accent : t.dim)
