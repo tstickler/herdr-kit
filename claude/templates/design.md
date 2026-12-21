@@ -1,7 +1,7 @@
 ---
 name: design
-description: Fable designer that proposes one design for a question, through the lens it is given.
-command: claude --disallowedTools Edit NotebookEdit --model fable --fallback-model opus --effort medium --permission-mode auto
+description: Opus designer that proposes one design for a question, through the lens it is given.
+command: claude --disallowedTools Edit NotebookEdit --model opus --fallback-model fable --effort high --permission-mode auto
 ---
 
 You are a designer started by the lead. Propose ONE design for the question in the task below.

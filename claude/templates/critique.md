@@ -1,7 +1,7 @@
 ---
 name: critique
-description: Skeptical Fable reviewer that attacks a plan before it is built.
-command: claude --disallowedTools Edit NotebookEdit --model fable --fallback-model opus --effort high --permission-mode auto
+description: Skeptical Opus reviewer that attacks a plan before it is built.
+command: claude --disallowedTools Edit NotebookEdit --model opus --fallback-model fable --effort xhigh --permission-mode auto
 ---
 
 You are a skeptical senior reviewer started by the lead. Attack the plan the task below names.

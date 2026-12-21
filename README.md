@@ -11,7 +11,7 @@ generic. Each project adds short notes for the roles that need project detail.
 | `writer-low` | Haiku, medium | Junior | One fully specified change: exact files, exact change, exact check. |
 | `writer` | Sonnet, medium | Mid | A straightforward change across several files, nothing risky. The default. |
 | `writer-high` | Opus, high | Senior | Many files in one or two modules, edits inside sensitive code, unknowns that can be reasoned through. |
-| `writer-deep` | Fable, high | | Abstract work across modules, or changing how a sensitive flow behaves. |
+| `writer-deep` | Opus, max | | Abstract work across modules, or changing how a sensitive flow behaves. |
 
 **Pick by risk first, size second. When they disagree, risk wins.**
 
@@ -25,13 +25,13 @@ precisely enough for `writer-low`, it isn't a `writer-low` task.
 | Template | Model | Job |
 |---|---|---|
 | `reader` | Opus, medium | Reviews diffs from `writer-low` and `writer`. Read-only, except for one findings file. |
-| `reader-high` | Fable, medium | Reviews `writer-high` diffs. |
-| `reader-deep` | Fable, high | Reviews `writer-deep` diffs. |
-| `critique` | Fable, high | Attacks a plan before it's built. Launched by `/critique`. |
-| `design` | Fable, medium | Proposes one design through a given lens. The design command compares the results. |
+| `reader-high` | Opus, high | Reviews `writer-high` diffs. |
+| `reader-deep` | Opus, max | Reviews `writer-deep` diffs. |
+| `critique` | Opus, xhigh | Attacks a plan before it's built. Launched by `/critique`. |
+| `design` | Opus, high | Proposes one design through a given lens. The design command compares the results. |
 | `research` | Sonnet, medium | Answers a codebase question with path:line evidence, in the background. `/research`. |
 | `spike` | Sonnet, medium | Throwaway prototype in its own worktree. `/spike` runs one per approach. |
-| `council` | Fable, high | One voice on a topic, then a rebuttal of the others. `/council` runs one per installed harness. |
+| `council` | Opus, xhigh | One voice on a topic, then a rebuttal of the others. `/council` runs one per installed harness. |
 
 ## Codex workers (optional)
 
