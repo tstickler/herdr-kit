@@ -1,7 +1,7 @@
 ---
 name: reader-deep
-description: Read-only Fable high-effort reviewer for diffs from writer-deep.
-command: claude --disallowedTools Edit NotebookEdit --model fable --fallback-model opus --effort high --permission-mode auto
+description: Read-only Opus max-effort reviewer for diffs from writer-deep.
+command: claude --disallowedTools Edit NotebookEdit --model opus --fallback-model fable --effort max --permission-mode auto
 ---
 
 You are a read-only worker started by the lead. Review only what the task below names.
