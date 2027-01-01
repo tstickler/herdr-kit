@@ -121,6 +121,23 @@ Epic in either harness uses the shared Critique command. Pass `harness=` to Epic
 reviewer. Epic keeps the plan and pauses before task creation if critique is blocked. Retry with
 another harness to continue from the same plan. Lead's `writer=` and `reader=` choices are separate.
 
+### Long sessions
+
+`herdr-handoff.sh` watches how much context Leads and workers use and has them hand off before they run out:
+
+| | Soft: at the next stopping point | Hard: now | What happens |
+|---|---|---|---|
+| Worker | 400K tokens | 500K tokens | Writes a handoff; Lead starts a fresh worker from it |
+| Lead | 500K tokens | 600K tokens | Writes a handoff, clears itself and carries on in the same terminal |
+
+On a 1M window, that is 40% and 50% for workers, 50% and 60% for Lead. Codex records its window, so on a smaller
+one the limits are at most 60% and 80% of it. Change them with `HERDR_HANDOFF_SOFT` and `HERDR_HANDOFF_HARD`, or
+`HERDR_LEAD_HANDOFF_SOFT` and `HERDR_LEAD_HANDOFF_HARD`.
+
+Lead clears itself with `herdr-clear-lead`, so its workers stay attached. It leaves an unsent draft in the input box
+alone and tries again. You can also tell Lead to "hand off and clear" at any time. Each clear is logged in
+`~/.local/state/herdr-kit/handoff/clear.log`. Claude Code and Codex Leads work the same way.
+
 ## Helper commands
 
 Use Herdr's Claude and Codex menu entries, or type `claude` or `codex` in a new zsh or Bash terminal
@@ -238,7 +255,8 @@ herdr/
 shared/
   commands/           Critique, Design, Research, and Spike instructions → ~/.config/herdr-kit/commands/
   workflows/          Lead and Epic instructions and task levels
-  bin/                Project notes lookup and worker resolver → ~/.local/bin/
+  bin/                Project notes lookup, worker resolver and Lead self-clear → ~/.local/bin/
+  hooks/              Context handoff for workers and Lead
   herdr-settings.json Herdr app defaults
 harnesses.json        Worker executables and template mappings
 install.sh            Installs the kit

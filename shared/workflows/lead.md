@@ -6,6 +6,9 @@ If `hc` is not on the PATH, or `$HC_TERMINAL_ID` is empty, this session is not r
 
 Run `herdr-notes lead` now. Follow the project notes for the tracker, repos, worktree location, risky areas, and shared resources. With no notes, work from what the user gives you and ask where tickets live.
 
+Then run `hc label "$HC_TERMINAL_ID" lead=new`. It marks this session as the lead, so you are told when to
+clear your own context.
+
 When the user gives you the first task or changes tasks, update the tab using the entry point's tab-naming
 instructions, if provided.
 
@@ -87,6 +90,28 @@ split the task or use a higher level.
 - A dev server: `hc run --bg --name web --cwd <repo> <start command>`, then `hc wait web --output "<ready text>"`.
 - Long runs that should outlive this session: add `--outlive-parent`, so the user can `hc attach`.
 - A worker that needs to write to anything shared or hosted (deploys, remote migrations, secrets) stops and asks you. Ask the user; never run it for the worker without the user's yes.
+
+## Clearing your own session
+
+When a `Context handoff:` message reaches you as the lead, or the user asks you to hand off and clear,
+clear this session instead of letting it compact. The terminal stays, so your workers keep running and
+keep reporting to it. Don't stop them, and don't wait for them to finish first.
+
+1. Pick a good moment: no worker question unanswered, no launch half done.
+2. Write the handoff to the file the message names. With no message, or if your sandbox refuses that path,
+   use a new file in `/tmp`; `herdr-clear-lead` keeps a copy. The next session knows only what is in it:
+   - The goal, the user's own words where they matter, and any `writer=` or `reader=` they chose.
+   - Each open task: name, level, template, worktree, starting commit, brief file, and where it stands
+     (writing, in review, findings sent, waiting on the user).
+   - What is next, in order, and what the user has approved or still has to answer.
+   - Decisions and why, gotchas, providers that hit a limit, and other terminals you started.
+3. Tell the user in one line that you are clearing and where the handoff is.
+4. Run `herdr-clear-lead <handoff file>` as your last step, then end your turn. It types `/clear` once you
+   are idle, then points the fresh session at the handoff. If it can't clear, it tells you why.
+
+A fresh session that continues from a handoff runs `hc ls` first and checks each open task against it:
+workers may have reported or stopped in between. The handoff carries the user's choices, but an approval
+covers only what it names.
 
 ## Never
 

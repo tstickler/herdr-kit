@@ -1,0 +1,67 @@
+#!/bin/sh
+# Clears the calling lead's own session and starts it again from a handoff file.
+# Usage, as the last step of the lead's turn: herdr-clear-lead <handoff file>
+# It can't type into a session that is still working, so it goes on in a terminal of its own: waits
+# until the lead is idle, types /clear, labels the terminal `lead=new` and sends the handoff. The
+# fresh session's first tool call puts its id in that label (herdr-handoff.sh), which shows whether
+# the clear took. Works in any harness with a /clear command and that hook.
+set -eu
+self=$(readlink -f "$0")
+state="$HOME/.local/state/herdr-kit/handoff"
+
+if [ "${1:-}" != --run ]; then
+  file=${1:-}
+  [ -s "$file" ] || { echo "usage: herdr-clear-lead <handoff file> (missing or empty: '$file')" >&2; exit 2; }
+  [ -n "${HC_TERMINAL_ID:-}" ] || { echo "Not running in Herdr." >&2; exit 1; }
+  hc run --bg --rm --no-notify --name "clear-$HC_TERMINAL_ID" -- "$self" --run "$HC_TERMINAL_ID" "$(readlink -f "$file")" >/dev/null
+  echo "This session is cleared once you are idle. End your turn now."
+  exit 0
+fi
+
+t=$2; file=$3
+workflow="$(cd "$(dirname "$self")/../workflows" && pwd -P)/lead.md"
+mkdir -p "$state"
+case $file in
+  "$state"/*) ;;
+  *) kept="$state/$t-$(date +%Y%m%d-%H%M%S).md"; cp "$file" "$kept"; file=$kept ;;   # /tmp gets cleaned
+esac
+log() { echo "$(date '+%F %T') $t $1" >> "$state/clear.log"; }
+get() { hc get "$t" | jq -r "$1 // empty"; }
+idle() { case $(get .status.state) in idle|done) ;; *) return 1 ;; esac; }
+old=$(get .labels.lead)
+
+clear_once() {
+  i=0
+  until idle && sleep 2 && idle; do
+    i=$((i + 1)); [ "$i" -lt 300 ] || { why="still busy after 5 minutes"; return 1; }
+    sleep 1
+  done
+  hc keys "$t" / c l e a r >/dev/null; sleep 1
+  # Someone may have a draft there: press enter only on a box that holds /clear and nothing else.
+  if ! hc read --lines 0 "$t" | grep -qE '^ *(❯|›|>)[^[:alnum:]]*/clear[^[:alnum:]]*$'; then
+    hc keys "$t" backspace backspace backspace backspace backspace backspace >/dev/null
+    why="the input box holds an unsent draft"; return 1
+  fi
+  hc keys "$t" enter >/dev/null; sleep 5
+  hc label "$t" lead=new >/dev/null
+  hc send "$t" "You are the lead in this terminal. The previous session wrote a handoff and cleared itself to free its context, which is how the user's herdr-kit is set up. Read $workflow and follow it, continuing from this handoff instead of a new task: $file" >/dev/null ||
+    { why="the handoff message was not delivered"; return 1; }
+  i=0
+  while new=$(get .labels.lead); [ "$new" = new ]; do
+    # Don't clear again: the fresh session may be at work, in a harness where the hook isn't trusted.
+    i=$((i + 1)); [ "$i" -lt 180 ] || { new="unconfirmed (did herdr-handoff.sh run?)"; return 0; }
+    sleep 1
+  done
+  [ "$new" != "$old" ] || { why="/clear did not start a new session"; return 1; }
+}
+
+n=0
+until clear_once; do
+  n=$((n + 1)); log "try $n: $why"
+  if [ "$n" -ge 10 ]; then
+    hc send "$t" "Your session was not cleared: $why. The handoff is still at $file. Tell the user, then run herdr-clear-lead again when it is resolved." >/dev/null
+    exit 1
+  fi
+  sleep 20
+done
+log "cleared: ${old:-?} -> $new, continuing from $file"
