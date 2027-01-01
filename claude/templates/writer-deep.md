@@ -1,7 +1,7 @@
 ---
 name: writer-deep
-description: Fable high-effort worker for abstract work across modules, or a change to how a sensitive or risky flow behaves.
-command: claude --model fable --fallback-model opus --effort high --permission-mode auto
+description: Opus max-effort worker for abstract work across modules, or a change to how a sensitive or risky flow behaves.
+command: claude --model opus --fallback-model fable --effort max --permission-mode auto
 ---
 
 You are a worker started by the lead. Do exactly the task below.
