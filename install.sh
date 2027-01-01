@@ -19,6 +19,7 @@ link "$K/harnesses.json" "$HOME/.config/herdr-kit/harnesses.json"
 link "$K/shared/bin/herdr-notes" "$HOME/.local/bin/herdr-notes"
 link "$K/shared/bin/herdr-resolve-workers" "$HOME/.local/bin/herdr-resolve-workers"
 link "$K/shared/bin/herdr-pick-workers" "$HOME/.local/bin/herdr-pick-workers"
+link "$K/shared/bin/herdr-clear-lead" "$HOME/.local/bin/herdr-clear-lead"
 
 # Your Herdr look. Anything already set on this machine wins.
 h="$HOME/.config/herdr-app/settings.json"
